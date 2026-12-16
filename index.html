@@ -220,7 +220,34 @@ body.playing #game-stage *{-webkit-tap-highlight-color:transparent}
 .abchat-hints{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}#game-stage #panel .abchat-hints button{margin:0;padding:6px 9px;background:#354d51;color:#fff1cf;border:1px solid #a68c61;font-size:13px;border-radius:8px}
 .abchat-form{display:flex;gap:8px;align-items:stretch}.abchat-form input{flex:1;min-width:0;width:100%;min-height:44px;background:#17262e;color:#fff4d8;border:1px solid #b69a64;border-radius:6px;padding:10px;font:inherit;font-size:16px;touch-action:manipulation}.abchat-form input::placeholder{color:#c3b9a2}#game-stage #panel .abchat-form button{margin:0;padding:8px 12px;text-align:center}
 @media(max-width:600px){.abchat{padding:9px}.abchat-head{gap:8px}.abchat-portrait{width:62px;flex-basis:62px}.abchat-portrait .abraham-portrait{max-height:62px}.abchat-form{flex-wrap:wrap}.abchat-form input{flex-basis:120px}.abchat-form button{flex:0 0 auto}}
-</style></head><body><main><small>RELIGIONS-LERNSPIELE · VERSION 0.16.7 · SECHS ETAPPEN</small><h1>Abraham – Aufbruch ins Ungewisse</h1><p>Ur → Haran → Kanaan</p><div id="items"><span class="item" id="i0">🤝 Segen · offen</span><span class="item" id="i1">🌿 Land · offen</span><span class="item" id="i2">✨ Nachkommen · offen</span></div><div id="settings-home"><div id="settings"><label for="difficulty">Spielmodus: </label><select id="difficulty"><option value="easy">Entspannt</option><option value="normal" selected>Abenteuer</option></select> <button id="audio" aria-pressed="false">♫ Ton einschalten</button></div></div><div id="pouch" style="color:#ffdc79;font-weight:800;padding:8px 0">Geldbeutel: 0 Münzen</div><div id="hud" aria-live="off"></div><div id="game-stage"><button id="save-pause" title="Spielstand speichern oder pausieren (P)" aria-label="Spielstand speichern oder pausieren"><span aria-hidden="true">Ⅱ</span> <span>Speichern</span></button><button id="map-toggle" title="Reisekarte öffnen (M)" aria-label="Reisekarte öffnen">▧</button><div id="map-layer" hidden><div class="map-heading"><strong>Abrahams Reise</strong><span id="map-progress"></span></div><div id="map-picture"></div><div class="map-footer"><span id="map-caption"></span><button id="map-continue">Weiter →</button></div></div><canvas id="game" width="640" height="320" aria-label="Jump-and-Run Spielfeld" aria-describedby="hud"></canvas><div id="touch-overlay" aria-label="Touch-Steuerung"><button id="touch-stop" aria-label="Spiel pausieren und speichern" title="Spiel pausieren und speichern">Ⅱ</button><button id="touch-exit" aria-label="Großansicht verlassen" title="Großansicht verlassen">↙</button><div id="joystick" role="group" aria-label="Laufen und Klettern"><span class="joy-left">◀</span><span class="joy-right">▶</span><span class="joy-up">▲</span><span class="joy-down">▼</span><span id="joy-knob"></span></div><div class="touch-actions"><button class="touch-food" data-touch="food" aria-label="Proviant verwenden">▣</button><button class="touch-staff" data-touch="staff" aria-label="Hirtenstab">↝<small>STAB</small></button><button class="touch-jump" data-touch="jump" aria-label="Springen">▲<small>SPRUNG</small></button></div></div><section id="panel" aria-label="Spielmenü"></section><button id="dialog-exit" aria-label="Vollbild oder Großansicht verlassen" title="Ansicht verlassen">↙</button></div><div class="touch-tools"><button id="touch-toggle">Touch-Steuerung</button><button id="wide-toggle">Großansicht</button><button id="fullscreen-toggle">Vollbild</button><details id="touch-settings"><summary>Steuerung anpassen</summary><label>Größe <input id="touch-size" type="range" min="70" max="140" value="100"></label><label>Deckkraft <input id="touch-opacity" type="range" min="25" max="100" value="65"></label><label><input id="touch-left" type="checkbox"> Linkshänder</label><button id="touch-reset">Standard</button></details></div><div id="controls"><div><button data-key="ArrowLeft" aria-label="Links">◀</button> <button data-key="ArrowRight" aria-label="Rechts">▶</button></div><div><button data-key="Space">▲ Springen</button> <button data-key="ArrowUp" aria-label="Leiter hoch">↑</button> <button data-key="ArrowDown" aria-label="Leiter herunter">↓</button> <button data-key="KeyF">↝ Stab</button> <button data-key="KeyR">Proviant</button></div></div><small>Pfeiltasten / A und D, Leertaste zum Springen, ↑/↓ zum Klettern, F zum Vertreiben, R für Proviant oder Touch. Münzen sammeln und zwischen den Etappen Ausrüstung kaufen. Herzen heilen, Schutzschilde fangen zwei Treffer ab, Sandalen erhöhen die Sprungkraft 15 Sekunden. Die Abenteuer sind erfunden; die Verheißungen orientieren sich an Genesis 12–15. Keine Anmeldung oder Speicherung von Schülerdaten durch das Spiel.</small></main><script>
+
+/* Subtle face animation, isolated to the optional end-of-game chat. */
+.abchat-head{position:sticky;top:0;z-index:1;background:#293b3d;border-radius:8px;padding:4px 6px}
+.abchat-portrait{width:120px;flex-basis:120px;max-width:38%}.abchat-portrait .abraham-portrait{max-height:120px}
+.abchat-status{display:flex;align-items:center;gap:6px;color:#e5cc98;font-size:12px;min-height:18px}
+.abchat-status-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#a7bea0}
+.abchat.is-speaking .abchat-status-dot{background:#ffcf74;animation:abchatPulse .7s ease-in-out infinite alternate}
+.abchat-portrait .ac-eye{transform-origin:center;transform-box:fill-box}
+.abchat.is-open .ac-eye{animation:abchatBlink 5.2s linear infinite}
+.abchat.is-open .ac-eye.right{animation-delay:.025s}
+.abchat-portrait .ac-brows-serious,.abchat-portrait .ac-mouth-serious,.abchat-portrait .ac-talk-a,.abchat-portrait .ac-talk-b,.abchat-portrait .ac-talk-c{display:none}
+.abchat.is-thoughtful .ac-brows-normal,.abchat.is-thoughtful .ac-mouth-idle{display:none}
+.abchat.is-thoughtful .ac-brows-serious,.abchat.is-thoughtful .ac-mouth-serious{display:inline}
+.abchat.is-speaking .ac-mouth-idle,.abchat.is-speaking .ac-mouth-serious{display:none}
+.abchat.is-speaking .ac-talk-a,.abchat.is-speaking .ac-talk-b,.abchat.is-speaking .ac-talk-c{display:inline;opacity:0}
+.abchat.is-speaking .ac-talk-a{animation:abchatMouthA .72s steps(1,end) infinite}
+.abchat.is-speaking .ac-talk-b{animation:abchatMouthB .72s steps(1,end) infinite}
+.abchat.is-speaking .ac-talk-c{animation:abchatMouthC .72s steps(1,end) infinite}
+.abchat.is-speaking .portrait-head{transform-origin:64px 105px;animation:abchatHead 1.2s ease-in-out infinite}
+@keyframes abchatBlink{0%,43%,47%,97%,100%{transform:scaleY(1)}45%,98.5%{transform:scaleY(.10)}}
+@keyframes abchatMouthA{0%,64%{opacity:1}22%,85%{opacity:0}}
+@keyframes abchatMouthB{0%,43%{opacity:0}22%{opacity:1}}
+@keyframes abchatMouthC{0%,64%{opacity:0}43%,85%{opacity:1}}
+@keyframes abchatHead{0%,100%{transform:translateY(0)}35%{transform:translateY(-1.5px) rotate(-.8deg)}70%{transform:translateY(0) rotate(.6deg)}}
+@keyframes abchatPulse{from{opacity:.55}to{opacity:1}}
+@media(max-width:600px){.abchat-head{padding:3px}.abchat-portrait{width:85px;flex-basis:85px}.abchat-portrait .abraham-portrait{max-height:85px}.abchat-log{max-height:clamp(145px,28dvh,260px)}}
+@media(prefers-reduced-motion:reduce){.abchat .ac-eye,.abchat .portrait-head,.abchat .abchat-status-dot,.abchat .ac-talk-a,.abchat .ac-talk-b,.abchat .ac-talk-c{animation:none!important}.abchat.is-speaking .ac-talk-a{opacity:1}}
+</style></head><body><main><small>RELIGIONS-LERNSPIELE · VERSION 0.16.8 · SECHS ETAPPEN</small><h1>Abraham – Aufbruch ins Ungewisse</h1><p>Ur → Haran → Kanaan</p><div id="items"><span class="item" id="i0">🤝 Segen · offen</span><span class="item" id="i1">🌿 Land · offen</span><span class="item" id="i2">✨ Nachkommen · offen</span></div><div id="settings-home"><div id="settings"><label for="difficulty">Spielmodus: </label><select id="difficulty"><option value="easy">Entspannt</option><option value="normal" selected>Abenteuer</option></select> <button id="audio" aria-pressed="false">♫ Ton einschalten</button></div></div><div id="pouch" style="color:#ffdc79;font-weight:800;padding:8px 0">Geldbeutel: 0 Münzen</div><div id="hud" aria-live="off"></div><div id="game-stage"><button id="save-pause" title="Spielstand speichern oder pausieren (P)" aria-label="Spielstand speichern oder pausieren"><span aria-hidden="true">Ⅱ</span> <span>Speichern</span></button><button id="map-toggle" title="Reisekarte öffnen (M)" aria-label="Reisekarte öffnen">▧</button><div id="map-layer" hidden><div class="map-heading"><strong>Abrahams Reise</strong><span id="map-progress"></span></div><div id="map-picture"></div><div class="map-footer"><span id="map-caption"></span><button id="map-continue">Weiter →</button></div></div><canvas id="game" width="640" height="320" aria-label="Jump-and-Run Spielfeld" aria-describedby="hud"></canvas><div id="touch-overlay" aria-label="Touch-Steuerung"><button id="touch-stop" aria-label="Spiel pausieren und speichern" title="Spiel pausieren und speichern">Ⅱ</button><button id="touch-exit" aria-label="Großansicht verlassen" title="Großansicht verlassen">↙</button><div id="joystick" role="group" aria-label="Laufen und Klettern"><span class="joy-left">◀</span><span class="joy-right">▶</span><span class="joy-up">▲</span><span class="joy-down">▼</span><span id="joy-knob"></span></div><div class="touch-actions"><button class="touch-food" data-touch="food" aria-label="Proviant verwenden">▣</button><button class="touch-staff" data-touch="staff" aria-label="Hirtenstab">↝<small>STAB</small></button><button class="touch-jump" data-touch="jump" aria-label="Springen">▲<small>SPRUNG</small></button></div></div><section id="panel" aria-label="Spielmenü"></section><button id="dialog-exit" aria-label="Vollbild oder Großansicht verlassen" title="Ansicht verlassen">↙</button></div><div class="touch-tools"><button id="touch-toggle">Touch-Steuerung</button><button id="wide-toggle">Großansicht</button><button id="fullscreen-toggle">Vollbild</button><details id="touch-settings"><summary>Steuerung anpassen</summary><label>Größe <input id="touch-size" type="range" min="70" max="140" value="100"></label><label>Deckkraft <input id="touch-opacity" type="range" min="25" max="100" value="65"></label><label><input id="touch-left" type="checkbox"> Linkshänder</label><button id="touch-reset">Standard</button></details></div><div id="controls"><div><button data-key="ArrowLeft" aria-label="Links">◀</button> <button data-key="ArrowRight" aria-label="Rechts">▶</button></div><div><button data-key="Space">▲ Springen</button> <button data-key="ArrowUp" aria-label="Leiter hoch">↑</button> <button data-key="ArrowDown" aria-label="Leiter herunter">↓</button> <button data-key="KeyF">↝ Stab</button> <button data-key="KeyR">Proviant</button></div></div><small>Pfeiltasten / A und D, Leertaste zum Springen, ↑/↓ zum Klettern, F zum Vertreiben, R für Proviant oder Touch. Münzen sammeln und zwischen den Etappen Ausrüstung kaufen. Herzen heilen, Schutzschilde fangen zwei Treffer ab, Sandalen erhöhen die Sprungkraft 15 Sekunden. Die Abenteuer sind erfunden; die Verheißungen orientieren sich an Genesis 12–15. Keine Anmeldung oder Speicherung von Schülerdaten durch das Spiel.</small></main><script>
 "use strict";
 const c=document.querySelector('canvas'),g=c.getContext('2d'),panel=document.getElementById('panel'),hud=document.getElementById('hud');
 const keys=new Set();let level=0,score=0,baseScore=0,life=3,mode='intro',p,objects,platforms,enemies,cam=0,inv=0,need=0,last=0,maxLife=3,extras=[],shield=0,shieldFlash=0,boost=0,staff=false,cool=0,swing=0,face=1,checkpoint=45,notice='',noticeTime=0,easy=false,rocks=[],moving=[],crumbles=[],sand=[],walk=0,clock=0,acc=0,ac=null,sound=false,nextNote=0,noteIndex=0,wallet=0,coins=[],banked=new Set(),gear=new Set(),guard=0,airUsed=false,jumpHeld=false,provisions=0,marketFrame=0,attackQueued=false,attackFacing=1,attackVictims=new Set(),coinPulse=0,musicMode='',marketBonus=new Set(),stageIncome=0,sceneTime=0,sceneKind=0,scenePage=-1,sceneSeen=new Set(),promisesFound=new Set(),ladders=[],climbing=false,visionDone=false,heartsLost=0,retries=0,playTicks=0,coinsEarned=0,submitted=false,captures=[],jumpBuffer=0,coyote=0,touchX=0,touchY=0,touchJump=false,touchAttack=false;
@@ -466,25 +493,54 @@ function answerAbrahamQuestion(question,previous=''){
  if(!found)return {id:previous,answer:'Darauf kenne ich keine sichere Antwort aus meiner Geschichte. Frag mich zum Beispiel nach meinem Aufbruch, Sara, meinen Gefühlen oder Gottes drei Zusagen. Du kannst deine Frage auch anders formulieren.',source:''};
  return {id:found[0],answer:found[2],source:found[3]};
 }
+
+function abrahamChatPortrait(){
+ const base=abrahamPortrait(true),start=base.indexOf('<path d="M39 54H54V58H39Z');
+ if(start<0)return base;
+ const face=heroColors;
+ return base.slice(0,start)+
+ '<g class="ac-brows-normal" fill="'+face.b+'"><path d="M39 54H54V58H39ZM74 54H89V58H74Z"/></g>'+
+ '<g class="ac-brows-serious" fill="'+face.b+'"><path d="M39 57H44V54H49V52H54V56H49V58H44V60H39ZM74 52H79V54H84V57H89V60H84V58H79V56H74Z"/></g>'+
+ '<g class="ac-eye left"><path d="M43 60H51V69H43Z" fill="'+face.o+'"/><path d="M44 60H47V63H44Z" fill="#fff3d4"/></g>'+
+ '<g class="ac-eye right"><path d="M77 60H85V69H77Z" fill="'+face.o+'"/><path d="M78 60H81V63H78Z" fill="#fff3d4"/></g>'+
+ '<g class="ac-mouth-idle"><path d="M49 81H54V84H74V81H79V88H73V91H55V88H49Z" fill="#39242a"/><path d="M55 84H73V87H55Z" fill="#fff3d4"/></g>'+
+ '<g class="ac-mouth-serious"><path d="M53 85H75V89H53Z" fill="#39242a"/></g>'+
+ '<g class="ac-talk-a"><path d="M50 82H78V87H74V93H54V87H50Z" fill="#39242a"/><path d="M55 82H73V86H55Z" fill="#fff3d4"/><path d="M58 90H70V93H58Z" fill="#cb6c64"/></g>'+
+ '<g class="ac-talk-b"><path d="M56 80H72V83H76V92H71V96H57V92H52V83H56Z" fill="#39242a"/><path d="M57 92H71V95H57Z" fill="#cb6c64"/></g>'+
+ '<g class="ac-talk-c"><path d="M48 82H80V87H75V90H53V87H48Z" fill="#39242a"/><path d="M54 82H74V86H54Z" fill="#fff3d4"/></g></g></svg>';
+}
+
 function mountAbrahamChat(parent){
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
- const root=el('section','abchat');const header=el('div','abchat-head');const portrait=el('div','abchat-portrait');portrait.innerHTML=abrahamPortrait(true);header.append(portrait);
- const intro=el('div','abchat-intro');intro.append(el('h3','','Frag mich, ich bin Abraham!'),el('p','','Hast du noch Fragen zu meiner Reise?'));header.append(intro);root.append(header);
+ const root=el('section','abchat');const header=el('div','abchat-head');const portrait=el('div','abchat-portrait');portrait.innerHTML=abrahamChatPortrait();header.append(portrait);
+ const intro=el('div','abchat-intro');intro.append(el('h3','','Frag mich, ich bin Abraham!'),el('p','','Hast du noch Fragen zu meiner Reise?'));const status=el('div','abchat-status');status.setAttribute('aria-hidden','true');status.append(el('span','abchat-status-dot'));const stateText=el('span','','Abraham ist bereit');status.append(stateText);intro.append(status);header.append(intro);root.append(header);
  const toggle=el('button','abchat-toggle','Gespräch beginnen →');toggle.type='button';toggle.setAttribute('aria-expanded','false');root.append(toggle);
  const body=el('div','abchat-body');body.hidden=true;root.append(body);
  const info=el('p','abchat-note','Biblisches Rollenspiel · vorformulierte Antworten, keine echte KI. Deine Fragen bleiben in diesem Browserfenster. Bitte keine persönlichen Angaben.');body.append(info);
  const log=el('div','abchat-log');log.setAttribute('role','log');log.setAttribute('aria-label','Gespräch mit Abraham');log.setAttribute('aria-live','polite');body.append(log);
- let previous='';
+ let previous='',speechTimer=null,openedOnce=false;
+ const seriousTopics=new Set(['fear','doubt','hagar','isaac-test','egypt','lot']);
+ function stopSpeech(){
+  if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
+  root.classList.remove('is-speaking');stateText.textContent='Abraham ist bereit';
+ }
+ function playMotion(text,topic){
+  stopSpeech();root.classList.toggle('is-thoughtful',seriousTopics.has(topic));
+  if(body.hidden||(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  root.classList.add('is-speaking');stateText.textContent='Abraham spricht …';
+  const duration=Math.min(4500,Math.max(1700,text.trim().split(/\s+/).length*120));
+  speechTimer=setTimeout(()=>{stopSpeech();if(!root.isConnected)root.classList.remove('is-open');},duration);
+ }
  function appendMessage(who,message,source=''){
   const bubble=el('div','abchat-msg '+(who==='Du'?'abchat-you':'abchat-abraham'));bubble.append(el('strong','abchat-speaker',who),el('p','',message));if(source)bubble.append(el('small','abchat-source',source));log.append(bubble);log.scrollTop=log.scrollHeight;
  }
  const hints=el('div','abchat-hints');body.append(hints);
  const form=el('form','abchat-form');const input=el('input');input.type='text';input.maxLength=240;input.placeholder='Deine Frage an Abraham …';input.setAttribute('aria-label','Deine Frage an Abraham');input.autocomplete='off';const send=el('button','','Senden');send.type='submit';form.append(input,send);body.append(form);
- function ask(question){const q=question.trim();if(!q)return;appendMessage('Du',q);const reply=answerAbrahamQuestion(q,previous);previous=reply.id;appendMessage('Abraham',reply.answer,reply.source);input.value='';}
+ function ask(question){const q=question.trim();if(!q)return;appendMessage('Du',q);const reply=answerAbrahamQuestion(q,previous);previous=reply.id;appendMessage('Abraham',reply.answer,reply.source);playMotion(reply.answer,reply.id);input.value='';}
  appendMessage('Abraham','Schön, dass du mich bis hierher begleitet hast! Was möchtest du noch über meinen Weg oder Gottes Zusagen wissen?');
  for(const q of ['Warum bist du aufgebrochen?','Hattest du Angst?','Was hat Gott dir versprochen?','Wer war Sara?']){const b=el('button','',q);b.type='button';b.onclick=()=>ask(q);hints.append(b);}
  form.onsubmit=e=>{e.preventDefault();ask(input.value);};
- toggle.onclick=()=>{body.hidden=!body.hidden;toggle.setAttribute('aria-expanded',String(!body.hidden));toggle.textContent=body.hidden?'Gespräch öffnen →':'Gespräch schließen';if(!body.hidden){log.scrollTop=log.scrollHeight;}};
+ toggle.onclick=()=>{body.hidden=!body.hidden;root.classList.toggle('is-open',!body.hidden);toggle.setAttribute('aria-expanded',String(!body.hidden));toggle.textContent=body.hidden?'Gespräch öffnen →':'Gespräch schließen';if(body.hidden){stopSpeech();}else{log.scrollTop=log.scrollHeight;if(!openedOnce){openedOnce=true;playMotion('Schön, dass du mich bis hierher begleitet hast! Was möchtest du noch über meinen Weg oder Gottes Zusagen wissen?','hello');}}};
  parent.append(root);
 }
 
