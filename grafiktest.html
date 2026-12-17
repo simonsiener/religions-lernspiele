@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abraham – Grafiktest (experimentell)</title>
+<style>body{margin:0;background:#17222c;color:#f6e9ce;font:16px system-ui}main{max-width:1050px;margin:auto;padding:16px}canvas{width:100%;aspect-ratio:16/9;display:block;border:3px solid #9e8055;border-radius:10px;image-rendering:auto;background:#8cc6de}button{font:inherit;padding:12px;margin:6px;background:#e9bb6c;border:0;border-radius:8px;touch-action:none}small{color:#dcc8a6}</style></head>
+<body><main><h1>Abraham – Grafiktest: Figuren und Landschaft</h1><p>Separater, spielbarer Stil-Prototyp. Kein Ersatz für das Hauptspiel und keine Änderung am Spielstand.</p><canvas id="game" width="960" height="540" aria-label="Grafiktest Abraham und Sara"></canvas><p>Bewegung: Pfeiltasten oder A/D, Springen: Leertaste. Auf Mobilgeräten die Tasten verwenden.</p><div><button id="left">◀ Links</button><button id="jump">▲ Springen</button><button id="right">Rechts ▶</button></div><small>Experimenteller detailreicher Pixel-Art-Look; noch keine vollständige Übertragung auf alle Spiellevel.</small></main>
+<script>
+const canvas=document.getElementById('game'),g=canvas.getContext('2d');let x=140,y=0,vy=0,dir=1,t=0;const keys={};const floor=420;
+function polygon(points,color){g.fillStyle=color;g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();}
+function rect(a,b,w,h,c){g.fillStyle=c;g.fillRect(a,b,w,h)}
+function hill(base,amp,color,seed){g.fillStyle=color;g.beginPath();g.moveTo(0,540);for(let i=0;i<=960;i+=8)g.lineTo(i,base+Math.sin(i*.006+seed)*amp+Math.sin(i*.018+seed*3)*amp*.23);g.lineTo(960,540);g.fill();}
+function person(px,py,scale,sara=false){g.save();g.translate(px,py);g.scale(scale,scale);if(dir<0)g.scale(-1,1);
+g.fillStyle='#0004';g.beginPath();g.ellipse(0,0,18,5,0,0,Math.PI*2);g.fill();
+polygon([[-13,-42],[8,-42],[16,-8],[-16,-8]],sara?'#714b96':'#e6d1a2');
+polygon([[-11,-43],[5,-42],[13,-14],[-15,-14]],sara?'#9865b0':'#ad6645');
+for(let k=0;k<5;k++)rect(-11+k*4,-31+(k%2)*3,2,13,sara?'#b47bc4':'#cf8359');
+rect(-10,-10,9,10,'#4d3730');rect(4,-10,10,10,'#4d3730');rect(-11,-7,10,3,'#c49b68');rect(4,-7,10,3,'#c49b68');
+rect(-10,-62,22,24,'#bd805c');rect(-7,-60,18,20,'#e0aa7a');rect(3,-52,3,3,'#30272a');
+if(sara){polygon([[-14,-65],[4,-71],[17,-62],[13,-39],[7,-41],[7,-61],[-12,-55]],'#e7d8bd');polygon([[-14,-62],[-8,-69],[11,-69],[15,-60]],'#a9a2ba');rect(-4,-46,11,2,'#e0b3a1')}
+else{polygon([[-13,-64],[-5,-73],[12,-69],[16,-57],[9,-58],[8,-67],[-9,-60]],'#e9d4ab');polygon([[-14,-62],[1,-68],[15,-60],[13,-54],[-12,-54]],'#b97d47');polygon([[-5,-45],[8,-44],[13,-37],[2,-35],[-3,-40]],'#eee3cd');rect(17,-61,4,61,'#6c4632');rect(18,-65,5,9,'#8b5d3b');}
+rect(-15,-38,5,18,'#d6a078');rect(11,-38,5,17,'#d6a078');g.restore();}
+function palm(px,py,s){g.save();g.translate(px,py);g.scale(s,s);polygon([[-8,0],[-2,-150],[5,-170],[11,0]],'#77513c');for(let i=0;i<11;i++){const a=i*Math.PI*2/11;g.strokeStyle=i%2?'#2e674b':'#43835a';g.lineWidth=8;g.beginPath();g.moveTo(0,-168);g.quadraticCurveTo(Math.cos(a)*55,-185+Math.sin(a)*30,Math.cos(a)*90,-135+Math.sin(a)*42);g.stroke();}g.restore();}
+function draw(){t++;const sky=g.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#6b9ed1');sky.addColorStop(.65,'#e8b7a2');sky.addColorStop(1,'#f8d6a0');g.fillStyle=sky;g.fillRect(0,0,960,540);
+g.fillStyle='#fff5d9';g.beginPath();g.arc(765,115,40,0,7);g.fill();
+hill(285,42,'#b49eac',1);hill(325,40,'#a98786',2);hill(363,34,'#94746e',3);
+for(let i=0;i<25;i++){let px=(i*173+67)%960,py=355+(i*31)%53;rect(px,py,20+(i%4)*8,3,'#b38b65');}
+polygon([[0,420],[310,418],[355,445],[465,440],[500,540],[0,540]],'#795443');
+polygon([[500,440],[550,417],[960,417],[960,540],[500,540]],'#795443');
+rect(0,414,355,11,'#d7ad77');rect(550,413,410,11,'#d7ad77');
+for(let i=0;i<85;i++){let px=(i*71)%960,py=430+(i*37)%110;if(px>355&&px<550)continue;rect(px,py,8+i%4*3,2,i%3?'#aa7653':'#d5a270');}
+palm(75,420,1.05);palm(920,420,.68);
+for(let i=0;i<3;i++){let cx=650+i*67;rect(cx,360,26,26,'#ffd15e');rect(cx+4,364,18,18,'#fff1a0');rect(cx+10,368,5,10,'#c67e2e');}
+if(keys.ArrowLeft||keys.KeyA){x-=3;dir=-1}if(keys.ArrowRight||keys.KeyD){x+=3;dir=1}x=Math.max(45,Math.min(900,x));vy+=.65;y+=vy;if(y>0){y=0;vy=0}
+person(x,floor+y,1.55,false);person(x-57,floor,1.25,true);
+requestAnimationFrame(draw)}
+function jump(){if(y===0)vy=-12}
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp'].includes(e.code)){e.preventDefault();jump()}});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+for(const [id,key] of [['left','ArrowLeft'],['right','ArrowRight']]){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys[key]=false)}
+document.getElementById('jump').addEventListener('pointerdown',jump);draw();
+</script></body></html>
