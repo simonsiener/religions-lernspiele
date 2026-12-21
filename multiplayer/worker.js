@@ -6,6 +6,11 @@ const isObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const phases=new Set(["play","quiz","done","failed"]);
 export default {async fetch(request,env){
  const u=new URL(request.url);
+ if(u.pathname==="/visits"){
+  const origin=request.headers.get("Origin");if(!ORIGINS.has(origin))return new Response("Origin not allowed",{status:403});
+  if(!["GET","POST"].includes(request.method))return new Response("Method not allowed",{status:405});
+  return env.ROOMS.get(env.ROOMS.idFromName("__site_visits_v1")).fetch(request);
+ }
  if(u.pathname==="/health")return new Response("Abraham Koop: bereit");
  const m=u.pathname.match(/^\/room\/([A-Z0-9]{10})$/);
  if(!m||!ROOM.test(m[1]))return new Response("Nicht gefunden",{status:404});
@@ -16,7 +21,7 @@ export default {async fetch(request,env){
  return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(request);
 }};
 function reply(ws,payload){try{if(ws.readyState===1)ws.send(JSON.stringify(payload));}catch(e){}}
-function validInput(input){return isObject(input)&&Number.isFinite(input.dir)&&Math.abs(input.dir)<=1&&["up","down","jump","tap","action","actTap"].every(k=>typeof input[k]==="boolean");}
+function validInput(input){return isObject(input)&&Number.isFinite(input.dir)&&Math.abs(input.dir)<=1&&["up","down","jump","tap","action","actTap"].every(k=>typeof input[k]==="boolean")&&(input.carry===undefined||typeof input.carry==="boolean");}
 function validState(s){if(!isObject(s)||!Number.isInteger(s.seq)||!phases.has(s.phase)||!isObject(s.p)||!isObject(s.sara))return false;
  for(const a of [s.p,s.sara])if(!Number.isFinite(a.x)||!Number.isFinite(a.y)||Math.abs(a.x)>5000||Math.abs(a.y)>2000)return false;
  return ["objects","platforms","enemies","coins","extras","rocks","sand","ladders","chambers","captures","stoneDust","gear","answers","feedback","order"].every(k=>Array.isArray(s[k])&&s[k].length<=512);
@@ -25,6 +30,12 @@ export class Room {
  constructor(ctx){this.ctx=ctx;this.recent=new Map();}
  sockets(role){return this.ctx.getWebSockets(role).filter(s=>s.readyState===1);}
  async fetch(request){
+  if(new URL(request.url).pathname==="/visits"){
+   const origin=request.headers.get("Origin");
+   if(!ORIGINS.has(origin)||!["GET","POST"].includes(request.method))return new Response("Not allowed",{status:403});
+   const total=request.method==="POST"?await this.ctx.storage.transaction(async txn=>{const n=(await txn.get("visits"))??0;await txn.put("visits",n+1);return n+1;}):(await this.ctx.storage.get("visits"))??0;
+   return Response.json({total},{headers:{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Cache-Control":"no-store"}});
+  }
   const role=new URL(request.url).searchParams.get("role");
   const pair=new WebSocketPair(),client=pair[0],server=pair[1];
   this.ctx.acceptWebSocket(server,[role]);server.serializeAttachment({role,valid:false});
