@@ -508,6 +508,9 @@ body.dialogue-test-active > :not(#dialogue-test):not(script):not(style){display:
 
 /* Desktop default: use the existing wide mode, with a compact one-row toolbar.
    Touch devices never receive desktop-wide-default, even with an attached mouse. */
+@media(hover:hover) and (pointer:fine){
+ body.desktop-wide-default #wide-toggle,body.desktop-wide-default #fullscreen-toggle{display:inline-flex!important;align-items:center;justify-content:center}
+}
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){
  body.desktop-wide-default.wide-game #game-main:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:6px;max-width:none}
  body.desktop-wide-default.wide-game #game-main>:not(.touch-tools):not(#controls){grid-column:1/-1}
