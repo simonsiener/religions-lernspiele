@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker,{ClassroomRoom} from './worker.mjs';
 function setup(){
  const rooms=new Map(),storage=new Map(),host='test-host-key-24-characters-long';
- const env={GAME_ORIGIN:'https://simonsiener.github.io',CLASSROOM_HOST_KEY:host,ROOMS:{jurisdiction(j){assert.equal(j,'eu');return this},idFromName(x){return x},get(id){
+ const env={GAME_ORIGIN:'https://religions-lernspiele.simon-siener.workers.dev',LEGACY_GAME_ORIGIN:'https://simonsiener.github.io',CLASSROOM_HOST_KEY:host,ROOMS:{jurisdiction(j){assert.equal(j,'eu');return this},idFromName(x){return x},get(id){
  if(!rooms.has(id)){const data=new Map();storage.set(id,data);let locked=Promise.resolve();let ctx={storage:{get:async k=>structuredClone(data.get(k)),put:async(k,v)=>data.set(k,structuredClone(v)),deleteAll:async()=>data.clear(),setAlarm:async v=>{ctx.expires=v},deleteAlarm:async()=>{ctx.expires=null}},blockConcurrencyWhile(fn){const next=locked.then(fn);locked=next.catch(()=>{});return next}};rooms.set(id,new ClassroomRoom(ctx,env));}return rooms.get(id);}}};
  const call=async(path='',method='GET',b,token,origin)=>{const res=await worker.fetch(new Request('https://classroom.test/api/rooms'+path,{method,headers:{...(b?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{}),...(origin?{Origin:origin}:{})},...(b?{body:JSON.stringify(b)}:{})}),env);return{status:res.status,data:res.status===204?null:await res.json(),headers:res.headers}};
  return {call,rooms,storage,host,env};
@@ -15,6 +15,7 @@ test('teacher authentication, scope, CORS, anonymous vote, closed results',async
  assert.equal((await call('','POST',{hostKey:host},null,'https://evil.test')).status,403);
  const r=await call('','POST',{hostKey:host});assert.equal(r.status,201);const {code,teacherToken}=r.data,p='/'+code;
  const pre=await call(p,'OPTIONS',null,null,'https://simonsiener.github.io');assert.equal(pre.status,204);assert.equal(pre.headers.get('access-control-allow-origin'),'https://simonsiener.github.io');
+ const livePre=await call(p,'OPTIONS',null,null,'https://religions-lernspiele.simon-siener.workers.dev');assert.equal(livePre.status,204);assert.equal(livePre.headers.get('access-control-allow-origin'),'https://religions-lernspiele.simon-siener.workers.dev');
  let pub=await call(p);assert.equal(pub.status,200);assert(!('scenes'in pub.data));assert(!('counts'in pub.data.questions[0]));
  assert.equal((await call(p+'/teacher')).status,403);
  assert.equal((await call(p+'/question','POST',{question:'aufbruch',status:'open'})).status,403);
