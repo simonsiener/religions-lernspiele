@@ -41,3 +41,14 @@ test('automatic expiry and no new room without secret',async()=>{
  await rooms.get(code).alarm();assert.equal(storage.get(code).size,0);assert.equal((await call('/'+code)).status,404);
  env.CLASSROOM_HOST_KEY='';assert.equal((await call('','POST',{hostKey:host})).status,503);
 });
+test('separate classroom rounds and teacher credentials are isolated',async()=>{
+ const {call,host}=setup();
+ const a=(await call('','POST',{hostKey:host})).data;
+ const b=(await call('','POST',{hostKey:host})).data;
+ assert.notEqual(a.code,b.code);
+ assert.equal((await call('/'+b.code+'/teacher','GET',null,a.teacherToken)).status,403);
+ assert.equal((await call('/'+a.code+'/scene','POST',{scene})).status,201);
+ assert.equal((await call('/'+b.code+'/teacher','GET',null,b.teacherToken)).data.scenes.length,0);
+ assert.equal((await call('/'+a.code+'/create','POST',{teacherHash:'x'.repeat(64)})).status,404);
+ assert.equal((await call('/'+a.code+'/scene','POST',{scene,oversized:'x'.repeat(9000)})).status,413);
+});
