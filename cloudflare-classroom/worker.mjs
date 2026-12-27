@@ -87,11 +87,12 @@ export class ClassroomRoom {
 export default {
  async fetch(req,env){
   const u=new URL(req.url),origin=req.headers.get('Origin');
-  const cors=origin===env.GAME_ORIGIN?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Vary':'Origin'}:{};
+  const allowedOrigins=[env.GAME_ORIGIN,env.LEGACY_GAME_ORIGIN].filter(Boolean);
+  const cors=allowedOrigins.includes(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS','Vary':'Origin'}:{};
   const wrap=r=>new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...cors}});
   try{
    if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
-   if(origin&&origin!==u.origin&&origin!==env.GAME_ORIGIN)fail(403,'Nicht erlaubter Ursprung.');
+   if(origin&&origin!==u.origin&&!allowedOrigins.includes(origin))fail(403,'Nicht erlaubter Ursprung.');
    if(req.method==='OPTIONS')return wrap(new Response(null,{status:204}));
    const parts=u.pathname.split('/').filter(Boolean);
    if(parts[0]!=='api'||parts[1]!=='rooms'||parts.length>4)fail(404,'Nicht gefunden.');
