@@ -12,8 +12,8 @@ const STUDIO_NAMES=['Abraham','Sara','Gast 1','Gast 2','Gast 3'];
 const STUDIO_EMOTIONS=['aufmerksam','nachdenklich','offen','ruhig','freundlich','überrascht','zweifelnd','hoffnungsvoll','ängstlich','fröhlich'];
 const STUDIO_POSES={standing:'steht aufrecht',bow:'verbeugt sich',sit:'sitzt auf dem Boden',kneel:'kniet auf dem Boden',turn:'wendet sich ab'};
 const STUDIO_COLORS=[
- {robe:'#dbb878',shade:'#99734b',highlight:'#ffdf9a',mantle:'#a4523e',dark:'#683b32',scarf:'#b7a89c',skin:'#bd8c68',hair:'#c9c4b8',beard:true},
- {robe:'#8264a9',shade:'#4f3e77',highlight:'#b99cdd',mantle:'#b0a7d6',dark:'#544675',scarf:'#cdbfe5',skin:'#cca083',hair:'#634134'},
+ {robe:'#dbb878',shade:'#99734b',highlight:'#ffdf9a',mantle:'#a4523e',dark:'#683b32',scarf:'#b7a89c',skin:'#bd8c68',hair:'#e7e2d9',beard:true},
+ {robe:'#8264a9',shade:'#4f3e77',highlight:'#b99cdd',mantle:'#b0a7d6',dark:'#544675',scarf:'#cdbfe5',skin:'#cca083',hair:'#e1dcd5'},
  {robe:'#c9b297',shade:'#92826c',highlight:'#f2dfbe',mantle:'#c9a979',dark:'#75664d',scarf:'#e6d9c1',skin:'#bd8c63',hair:'#584338',beard:true},
  {robe:'#bccad0',shade:'#6c818b',highlight:'#e6f0ed',mantle:'#889fa1',dark:'#53666c',scarf:'#dee3d5',skin:'#ab765a',hair:'#3b302b',beard:true},
  {robe:'#d6c498',shade:'#9e8d69',highlight:'#f7e9be',mantle:'#a1a578',dark:'#62694b',scarf:'#e6dabe',skin:'#c49064',hair:'#74513b'}
@@ -44,15 +44,15 @@ function studioFace(c,actor,emotion,opt={}){let pal=STUDIO_COLORS[actor],e=EXPRE
  if(sara){studioShape(c,'M-21 -23 Q-21 -38 -3 -39 Q18 -39 22 -21 L24 8 Q22 22 17 33 L0 25 L-22 31 Q-24 13 -21 -23Z',studioGrad(c,-25,-30,22,32,pal.scarf,pal.dark),'#59476d',1);studioShape(c,'M-18 -26 Q-18 -36 -1 -36 Q13 -37 18 -26 L13 -18 Q0 -27 -14 -18Z', '#ede1fa');studioLine(c,'M-18 -24 Q-24 -2 -16 22 M16 -21 Q23 4 15 26 M-20 1 Q-18 17 -8 23', '#dbcae9',1.2);}else{studioShape(c,'M-21 -14 Q-24 -33 -7 -36 Q10 -39 22 -25 L23 -6 Q16 2 15 8 L-16 9 Q-22 -1 -21 -14Z',pal.hair,'#655749',.9);studioShape(c,'M-21 -22 Q-21 -36 -1 -38 Q17 -37 22 -24 L16 -16 Q5 -26 -12 -18Z',studioGrad(c,-21,-33,22,-18,pal.scarf,'#80766a'),'#71685e',.8);studioLine(c,'M-18 -27 Q1 -34 18 -25 M-15 -22 Q4 -29 18 -20','#eee0c8',1.15);}
  studioShape(c,'M-15 -18 Q-16 -23 -4 -25 Q13 -26 18 -17 L19 -3 Q20 9 13 16 Q8 21 -1 21 Q-13 18 -16 6 Q-21 1 -18 -6Z',studioGrad(c,-19,-10,20,19,skin,'#895c46'),'#6a4b39',.85);
  studioEllipse(c,-1,1,13,16,'rgba(255,215,166,.14)');studioShape(c,'M-17 -3 Q-24 -6 -21 3 Q-19 8 -15 5Z',skin,'#815c45',.65);studioLine(c,'M-19 -1 Q-21 0 -17 3','#9d7356',.7);
- if(sara){studioShape(c,'M-15 -19 Q-11 -24 -2 -25 Q9 -26 15 -18 Q8 -18 3 -20 Q-5 -14 -15 -10Z',pal.hair);studioLine(c,'M-13 -19 Q-9 -23 -5 -23 M-15 -15 L-6 -19','#9b6b46',1);}
+ if(sara){studioShape(c,'M-15 -19 Q-11 -24 -2 -25 Q9 -26 15 -18 Q8 -18 3 -20 Q-5 -14 -15 -10Z',pal.hair);studioLine(c,'M-13 -19 Q-9 -23 -5 -23 M-15 -15 L-6 -19 M2 -24 Q9 -23 12 -19','#fff6e8',.85);studioLine(c,'M-9 -22 Q-11 -18 -14 -15 M4 -23 Q8 -21 10 -19','#9e9894',.7);}
  else {studioShape(c,'M-17 -21 Q-1 -30 16 -19 L17 -15 Q5 -21 -5 -19 L-15 -13Z',pal.scarf);}
  // Face geometry: eyebrows, lids, pupils, nose and lips change with emotion.
- let ly=-6,ry=-6.5;let brow='#4e392e';if(old&&!sara)brow='#8f8276';
+ let ly=-6,ry=-6.5;let brow='#4e392e';if(old)brow=sara?'#aaa39a':'#d3c9b9';
  function browCurve(x,y,raise,side){let inner=emotion==='ängstlich'?-2.4:emotion==='zweifelnd'?(side===-1?-1:1.4):emotion==='nachdenklich'?1.1:0;let outer=emotion==='ängstlich'?1.4:emotion==='überrascht'?-1:0;studioLine(c,`M${x-5} ${y+raise+(side<0?outer:inner)} Q${x} ${y+raise-1.6} ${x+5} ${y+raise+(side<0?inner:outer)}`,brow,emotion==='zweifelnd'?1.7:1.4)}
  browCurve(-7,-12.1,e.b[0],-1);browCurve(9,-12.1,e.b[1],1);
  function eyeAt(x,y,w){let eh=Math.max(.65,2.4*e.eye);studioShape(c,`M${x-w} ${y} Q${x} ${y-eh*2} ${x+w} ${y} Q${x} ${y+eh} ${x-w} ${y}Z`,e.eye<.38?'#9b795f':'#f4e3cf','#654b3e',.85);if(e.eye>=.38){let dx=e.gaze*1.1,dy=emotion==='hoffnungsvoll'?-.85:emotion==='nachdenklich'?.5:0;studioEllipse(c,x+dx,y+dy,1.7,Math.min(2.2,eh),'#3f3b2e');studioEllipse(c,x+dx+.45,y+dy-.6,.46,.46,'#fff4d7');}studioLine(c,`M${x-w} ${y} Q${x} ${y-eh*1.5} ${x+w} ${y}`,'#664738',.95)}
  eyeAt(-7,ly,5.6);eyeAt(9,ry,4.7);studioShape(c,'M1 -5 Q0 3 -2 5 Q1 7 5 5 L7 3','rgba(151,93,66,.31)');studioLine(c,'M2 -4 Q1 1 4 4 Q3 6 0 5','#9a684c',.85);studioLine(c,'M6 4 Q4 5 3 5','#724c37',.65);studioEllipse(c,-10,3.8,4,2.7,'rgba(202,108,89,.19)');studioEllipse(c,12,3,3,2.3,'rgba(202,108,89,.18)');
- if(pal.beard){let beard=actor===0?'#cbc0af':pal.hair;studioShape(c,'M-15 5 Q-12 10 -7 12 Q-2 17 6 14 Q12 11 16 6 L17 12 Q12 22 3 28 Q-5 26 -11 22 Q-17 16 -15 5Z',studioGrad(c,-13,10,14,24,beard,actor===0?'#9c8b7b':'#4d3a2f'),'#796856',.65);studioLine(c,'M-11 13 Q-10 21 -4 23 M0 18 L2 25 M10 15 L7 22',actor===0?'#eee4d4':'#9a7354',.8);studioShape(c,'M-1 7 Q-5 6 -8 9 L-5 10 L1 8 Q4 9 9 9 L10 7 Q6 5 1 7Z',beard);}
+ if(pal.beard){let beard=actor===0?'#eee9df':pal.hair;studioShape(c,actor===0?'M-15 5 Q-12 10 -7 12 Q-2 17 6 14 Q12 11 16 6 L17 12 Q16 26 3 34 Q-4 32 -11 27 Q-17 19 -15 5Z':'M-15 5 Q-12 10 -7 12 Q-2 17 6 14 Q12 11 16 6 L17 12 Q12 22 3 28 Q-5 26 -11 22 Q-17 16 -15 5Z',studioGrad(c,-13,10,14,30,beard,actor===0?'#b4aba0':'#4d3a2f'),'#796856',.65);studioLine(c,actor===0?'M-11 13 Q-10 23 -4 28 M0 18 Q2 25 2 31 M10 15 Q10 24 7 28':'M-11 13 Q-10 21 -4 23 M0 18 L2 25 M10 15 L7 22',actor===0?'#fff5e8':'#9a7354',.9);studioShape(c,'M-1 7 Q-5 6 -8 9 L-5 10 L1 8 Q4 9 9 9 L10 7 Q6 5 1 7Z',beard);}
  const mouth='#683a35',lip='#a96b5d';let mode=e.m;
  if(mode==='o'){studioShape(c,'M-3 9 Q2 5 7 9 Q8 14 3 16 Q-2 15 -3 9Z','#5d302b',lip,.85);studioEllipse(c,2,13,2.2,1.1,'#c18379')}
  else if(mode==='fear'){studioShape(c,'M-5 12 Q1 5 8 11 L7 14 Q1 10 -4 15Z','#65352f',lip,.8);studioLine(c,'M-4 12 Q1 8 7 12','#edcfb9',.85)}
@@ -61,10 +61,10 @@ function studioFace(c,actor,emotion,opt={}){let pal=STUDIO_COLORS[actor],e=EXPRE
  else if(mode==='doubt'){studioLine(c,'M-6 11 Q0 7 7 10 L9 11',mouth,1.5);studioLine(c,'M-3 12 Q2 11 5 12',lip,.7)}
  else if(mode==='pensive'){studioLine(c,'M-5 10 Q0 9 4 10 L7 10',mouth,1.3);studioLine(c,'M-2 12 L4 12',lip,.8)}
  else {studioLine(c,'M-5 10 Q1 9 7 10',mouth,1.3);studioLine(c,'M-2 12 Q2 12.5 5 12',lip,.7)}
- if(old){studioLine(c,'M-12 -1 Q-9 .7 -6 .3 M8 .2 Q12 1 14 -.2 M-10 -17 Q-1 -19 5 -17','#936b55',.55);if(!sara)studioLine(c,'M-13 6 L-11 8 M13 5 L12 8','#f0cfad66',.55)}
+ if(old){const crease='#865e4c',light='#e7c7a6';studioLine(c,'M-12 -19 Q-4 -21 5 -19 M-10 -16 Q-1 -18 6 -16 M-15 -9 L-19 -11 M-15 -5 L-19 -5 M-15 -1 L-18 1 M14 -9 L18 -11 M14 -5 L18 -5 M14 -1 L17 1 M-12 -1 Q-9 1 -6 .5 M7 .5 Q12 2 14 .2',crease,.78);studioLine(c,'M-11 -18 Q-3 -20 4 -18 M-10 .7 Q-8 2 -6 1.7 M8 2 Q11 3 14 1.5',light,.65);studioLine(c,sara?'M-10 3 Q-13 7 -12 12 M12 3 Q15 7 14 12 M-7 15 Q0 18 7 15 M-13 14 L-10 17 M11 14 L9 17':'M-13 6 L-11 8 M13 5 L12 8',crease,.8);if(sara){studioLine(c,'M-4 19 Q0 21 5 19',light,.7);studioLine(c,'M-6 22 Q0 24 6 22',crease,.66);}}
  c.restore();}
 // Feet stay on the ground; the posture is built from hips, knees, shoulders, elbows and wrists.
-function studioFigure(c,actor,x,y,pose,emotion,dir,scale=1){let pal=STUDIO_COLORS[actor],sit=pose==='sit',kneel=pose==='kneel',bow=pose==='bow',turn=pose==='turn';let angle=bow?.60:turn?-.05:sit?-.035:0;let hipY=sit?-24:kneel?-42:bow?-71:-76,hipX=kneel?-6:0;c.save();c.translate(x,y);c.scale(scale*(turn?-dir:dir),scale);
+function studioFigure(c,actor,x,y,pose,emotion,dir,scale=1){let pal=STUDIO_COLORS[actor],sit=pose==='sit',kneel=pose==='kneel',bow=pose==='bow',turn=pose==='turn';let angle=bow?.60:turn?-.05:sit?-.035:actor<2?.075:0;let hipY=sit?-24:kneel?-42:bow?-71:-76,hipX=kneel?-6:0;c.save();c.translate(x,y);c.scale(scale*(turn?-dir:dir),scale);
  let legs=sit?[[[-8,-24],[-32,-11],[-8,-3]],[[8,-24],[35,-13],[17,-3]]]:kneel?[[[-9,-42],[6,-7],[-24,-4]],[[6,-42],[19,-8],[-11,-3]]]:bow?[[[-9,-71],[-12,-38],[-15,-4]],[[10,-71],[17,-40],[13,-4]]]:[[[-9,-76],[-12,-40],[-13,-4]],[[11,-76],[13,-39],[15,-4]]];
  for(let j=0;j<2;j++){let l=legs[j];studioLimb(c,l,j?pal.robe:pal.shade,sit?18:kneel?15:16,pal.dark);studioLimb(c,[l[0],l[1]],j?pal.highlight:pal.robe,5,pal.shade);studioShoe(c,l[2][0],l[2][1],sit?(j? -1:1):kneel?-1:1,pal)}
  // The lower garment follows the pelvis and bent knees instead of shortening a standing sprite.
